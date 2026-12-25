@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打印机配置 · Zebra Bridge</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><a href="/" class="brand">Zebra Bridge</a><span>打印设备管理</span></header>
+<main>
+<section class="heading"><div><h1>打印机配置</h1><p>维护设备连接地址，保存后即时生效。</p></div><span id="saved-state" class="badge">正在读取配置</span></section>
+<section class="access"><form id="access-form"><label for="token">访问令牌 <span>服务启用认证时填写，仅保留在当前页面内存中</span></label><div class="inline"><input id="token" type="password" autocomplete="off" placeholder="未启用认证可留空"><button type="submit" id="connect">读取配置</button></div></form></section>
+<p id="message" role="status" aria-live="polite"></p>
+<form id="configuration" hidden>
+<section class="toolbar"><div><h2>设备连接</h2><p>打印机 ID 用于采集和控制接口，修改前请同步调用方。</p></div><button type="button" id="add">新增打印机</button></section>
+<div id="empty" hidden>还没有打印机。点击“新增打印机”配置第一台设备。</div>
+<div class="table-wrap"><table><caption class="sr-only">打印机连接配置列表</caption><thead><tr><th scope="col">打印机 ID</th><th scope="col">IP 地址或主机名</th><th scope="col">TCP 端口</th><th scope="col">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="settings"><div><label for="timeout">响应等待时间（毫秒）</label><p>范围 100–60000，默认 5000；不是完整请求超时。</p></div><input id="timeout" type="number" min="100" max="60000" step="1" required></section>
+<section class="service"><h2>服务连接</h2><p id="listener"></p><p>监听地址和端口由启动配置管理，修改后需要重启服务。</p></section>
+<footer><p id="changes">配置已同步</p><div class="inline"><button type="button" id="reload">重新加载</button><button class="primary" id="save" type="submit">保存并生效</button></div></footer>
+</form>
+<section class="access mqtt-section"><h2>MQTT 连接配置</h2><p>保存后自动切换 MQTT 连接，无需重启 Java 服务。配置已保存不代表 Broker 已连接。</p>
+<form id="mqtt-form">
+<label for="mqtt-enabled">MQTT 开关</label><select id="mqtt-enabled"><option value="false">关闭</option><option value="true">启用</option></select>
+<label for="mqtt-broker">Broker 地址</label><input id="mqtt-broker" required placeholder="tcp://127.0.0.1:1883">
+<label for="mqtt-client">客户端 ID（每个服务实例必须唯一）</label><input id="mqtt-client" placeholder="例如 zebra-bridge-line1" pattern="[A-Za-z0-9_\-]{1,64}" required>
+<label for="mqtt-username">MQTT 用户名</label><input id="mqtt-username" maxlength="256" autocomplete="off" placeholder="例如 nova-gateway；匿名连接可留空"><label for="mqtt-password">MQTT 密码</label><input id="mqtt-password" type="password" maxlength="1024" autocomplete="new-password" placeholder="输入新密码；留空保留原密码"><p id="mqtt-password-state"></p>
+<label for="mqtt-prefix">主题前缀</label><input id="mqtt-prefix" placeholder="例如 nova/zebra" required>
+<label for="mqtt-interval">采集间隔（秒）</label><input id="mqtt-interval" placeholder="例如 5" type="number" min="1" max="3600" required>
+<p>密码不回显；留空保留已保存密码。凭据保存在服务端配置文件，请限制文件访问权限。</p>
+<button type="submit" id="mqtt-save">保存并应用 MQTT 配置</button>
+<h3>主题与报文示例</h3><p>以下主题随前缀变化，设备 ID 示例为 label-1。</p><pre id="mqtt-examples"></pre>
+<p>命令参数：jobId 为唯一任务号；zpl 为打印指令；expiresAt 为未来的 Unix 毫秒时间。命令 QoS 1，禁止保留消息。sent 仅代表已发送。</p>
+<p id="mqtt-message" role="status" aria-live="polite">请先读取服务配置。</p>
+</form></section>
+<section class="notes"><h2>如何采集与控制</h2><p>采集：<code>GET /printers/{id}/status</code></p><p>打印：<code>POST /printers/{id}/jobs</code></p><p>“查询状态”不会打印标签。打印发送成功不代表实际出标完成。</p></section>
+</main>
+<template id="row-template"><tr><td data-label="打印机 ID"><input class="id" aria-label="打印机 ID" pattern="[a-z0-9_\-]{1,64}" maxlength="64" required placeholder="例如 label-1"></td><td data-label="IP 地址或主机名"><input class="host" aria-label="IP 地址或主机名" maxlength="253" required placeholder="例如 192.168.1.100"></td><td data-label="TCP 端口"><input class="port" aria-label="TCP 端口" type="number" min="1" max="65535" step="1" required></td><td data-label="操作"><div class="actions"><button class="test" type="button">查询状态</button><button class="delete" type="button">移除</button></div><output class="result" aria-live="polite"></output></td></tr></template>
+</body></html>

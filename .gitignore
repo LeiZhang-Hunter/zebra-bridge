@@ -1,0 +1,4 @@
+/build/
+/bridge.properties
+/lib/*.jar
+/runtime/
